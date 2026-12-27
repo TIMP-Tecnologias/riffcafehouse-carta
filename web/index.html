@@ -259,9 +259,9 @@ const variante = (p, k) => { const o = p.ops?.[k]; return o ? Array.isArray(o) ?
 const imagen = p => p.foto ? `src="fotos/${p.foto}" class="real"` : `src="img/${p.id}.webp"`;
 let i = 0, op = 0, sonando = false, pedido = [], cola = null;
 
-/* ---------- musica: mp3 propio > Spotify > demo ---------- */
+/* ---------- musica: mp3 propio > Spotify. Si Spotify no carga, se ofrece el link al tema ---------- */
 let sp = null, spEstado = 'no', spUri = '', spPedido = 0, spVigia = 0; // spEstado: 'cargando' | 'listo' | 'no'
-const fuenteDe = p => p.mp3 ? 'mp3' : spEstado !== 'no' && p.spotify ? 'spotify' : 'demo';
+const fuenteDe = p => p.mp3 ? 'mp3' : spEstado !== 'no' && p.spotify ? 'spotify' : 'link';
 let ac, salida, ana, espectro, fuente = null, turno = 0, suelto = null; const buffers = {};
 function motor() {
   if (ac) { if (ac.state !== 'running') ac.resume(); return; }
@@ -270,7 +270,7 @@ function motor() {
   salida = ac.createGain(); salida.gain.value = .85; ana = ac.createAnalyser(); ana.fftSize = 512; ana.smoothingTimeConstant = .78; espectro = new Uint8Array(256);
   salida.connect(ana); ana.connect(ac.destination); ac.resume();
 }
-const archivo = p => 'musica/' + (p.mp3 || `demo/${p.demo}.mp3`);
+const archivo = p => 'musica/' + p.mp3;
 const cargar = u => buffers[u] ??= fetch(u).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(b => new Promise((s, n) => ac.decodeAudioData(b, s, n))).catch(e => { delete buffers[u]; throw e; });
 function cortar(seg = .35) {
   if (suelto) { suelto.pause(); suelto = null; }
@@ -279,25 +279,25 @@ function cortar(seg = .35) {
   s.playbackRate.cancelScheduledValues(t); s.playbackRate.setValueAtTime(s.playbackRate.value, t); s.playbackRate.linearRampToValueAtTime(.35, t + seg); s.stop(t + seg + .05);
 }
 async function tocar() {
-  const p = CARTA[i], yo = ++turno, f = fuenteDe(p); sonando = true;
+  const p = CARTA[i], yo = ++turno, f = fuenteDe(p); sonando = f !== 'link';
   document.body.classList.toggle('con-sp', f === 'spotify'); pintarSonido(); cortar();
   if (f === 'spotify') { spPedido = performance.now(); if (!sp) return; clearTimeout(spVigia); spVigia = setTimeout(() => { if (yo === turno && sonando) { sonando = false; pintarSonido(); } }, 6000); const u = 'spotify:track:' + p.spotify; if (u !== spUri) { spUri = u; sp.loadUri(u); } sp.play(); return; }
-  if (sp) sp.pause(); motor(); const u = archivo(p);
+  if (sp) sp.pause(); if (f === 'link') return; motor(); const u = archivo(p);
   try {
     const b = await cargar(u); if (yo !== turno || !sonando) return;
-    const s = ac.createBufferSource(), g = ac.createGain(), t = ac.currentTime, l = !p.mp3 && DEMOS[p.demo][1]; s.buffer = b; s.loop = true; if (l) { s.loopStart = 1; s.loopEnd = 1 + l; }
+    const s = ac.createBufferSource(), g = ac.createGain(), t = ac.currentTime; s.buffer = b; s.loop = true;
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .22); s.playbackRate.setValueAtTime(.45, t); s.playbackRate.linearRampToValueAtTime(1, t + .4);
-    s.connect(g); g.connect(salida); s.start(t, l ? 1 : p.inicio || 0); fuente = { s, g };
+    s.connect(g); g.connect(salida); s.start(t, p.inicio || 0); fuente = { s, g };
   } catch { // abierto como archivo suelto (sin servidor): reproductor comun
     if (yo !== turno || !sonando) return; const a = new Audio(u); a.loop = true; a.currentTime = p.inicio || 0; suelto = a;
     a.play().catch(() => { if (yo === turno) { sonando = false; pintarSonido(); $('tGen').textContent = 'No cargó el tema. Tocá play para reintentar.'; } });
   }
 }
 function parar() { sonando = false; turno++; if (sp) sp.pause(); cortar(.6); soltarCola(); pintarSonido(); }
-const alternar = () => sonando ? parar() : tocar();
+const alternar = () => { const p = CARTA[i]; if (sonando) parar(); else if (fuenteDe(p) !== 'link') tocar(); else if (p.spotify) window.open('https://open.spotify.com/track/' + p.spotify, '_blank', 'noopener'); };
 function pintarSonido() {
-  const p = CARTA[i], demo = fuenteDe(p) === 'demo'; $('tapa').classList.toggle('suena', sonando); $('barra').classList.toggle('sonando', sonando); $('play').setAttribute('aria-label', sonando ? 'Parar la música' : 'Poner música');
-  $('tNom').textContent = sonando || !demo ? p.tema : 'Dale play'; $('tGen').textContent = demo ? (sonando ? `Demo ${DEMOS[p.demo][0]} en lugar de ${p.artista}` : `${p.tema}, ${p.artista}`) : p.artista;
+  const p = CARTA[i], link = fuenteDe(p) === 'link'; $('tapa').classList.toggle('suena', sonando); $('barra').classList.toggle('sonando', sonando); $('play').setAttribute('aria-label', sonando ? 'Parar la música' : link ? 'Abrir el tema en Spotify' : 'Poner música');
+  $('tNom').textContent = p.tema; $('tGen').textContent = link ? `${p.artista}. Abrir en Spotify` : p.artista;
   document.querySelectorAll('[data-mini]').forEach(m => m.classList.toggle('anda', sonando && m.dataset.mini === p.id)); document.querySelectorAll('.sello').forEach(s => s.classList.toggle('gira', sonando));
 }
 document.addEventListener('visibilitychange', () => { if (!ac) return; document.hidden ? ac.suspend() : sonando && ac.resume(); });
@@ -397,7 +397,7 @@ function escuchar(k = 0) { const ids = [...new Set(pedido.map(l => l.id))]; if (
 function panel() {
   $('hoja').className = 'hoja';
   $('hoja').innerHTML = `<div class="top"><h2>Tu setlist</h2><button class="cerrar" data-p="x" aria-label="Cerrar">×</button></div>` + (pedido.length ? `<div>${pedido.map((l, k) => { const p = porId(l.id); return `<div class="item">${mini(p)}<div><b>${p.nombre}</b>${deta(l) ? `<span>${deta(l)}</span>` : ''}<span class="mono">${p.tema}</span>${sub(l) == null ? '' : `<span>${pesos(sub(l))}</span>`}</div><div class="cant"><button data-p="-" data-k="${k}" aria-label="Quitar uno">−</button><i>${l.n}</i><button data-p="+" data-k="${k}" aria-label="Sumar uno">+</button></div></div>`; }).join('')}</div>
-   <button class="btn s" data-p="oir">${cola ? 'Parar el enganchado' : 'Escuchar mi pedido enganchado'}</button>
+   ${pedido.some(l => fuenteDe(porId(l.id)) !== 'link') ? `<button class="btn s" data-p="oir">${cola ? 'Parar el enganchado' : 'Escuchar mi pedido enganchado'}</button>` : ''}
    <div style="margin-top:auto;display:grid;gap:16px">${filaTotal()}
    ${falta() ? '' : `<div class="div"><span>Dividir entre</span><div class="cant"><button data-p="e-" aria-label="Menos personas">−</button><i>${entre}</i><button data-p="e+" aria-label="Más personas">+</button></div>${entre > 1 ? `<strong style="width:100%">${pesos(Math.ceil(total() / entre))} cada uno</strong>` : ''}</div>`}
    <label for="quien">¿A nombre de quién?<input id="quien" maxlength="24" autocomplete="given-name" value="${esc(quien)}"></label>

@@ -1,7 +1,7 @@
 # Riff, la carta que suena
 
 - `web/`: el sitio completo. Es lo que se sube al hosting.
-- `marca/`: logo en PNG transparente y SVG (crema y negro), la cara y la carta original.
+- `marca/`: logo en PNG transparente y SVG (crema y negro) y la cara.
 - `FOTOS.md`: lista de fotos que hay que pedir o sacar.
 
 ## Probarla en la compu
@@ -24,7 +24,7 @@ Todo está en `web/datos.js`.
 | Otro tema de Spotify | `spotify: 'CODIGO'`, lo que sigue a `/track/` en el link |
 | Apagar Spotify | `const USAR_SPOTIFY = false` |
 
-Orden de la música: primero tu mp3, si no hay va Spotify, y si Spotify no carga suena la demo.
+Orden de la música: primero tu mp3 y, si no hay, Spotify. Si Spotify no carga, el play abre el tema en Spotify.
 
 Cada producto tiene su link: `tusitio.com/#jude`, `tusitio.com/#sinoca`. Sirve para un QR por producto.
 
