@@ -1,0 +1,11 @@
+# Carta original: se lee la clave del WiFi
+marca/carta-*.jpg
+
+# Vercel
+.vercel
+
+# Varios
+node_modules
+.env*
+.DS_Store
+Thumbs.db

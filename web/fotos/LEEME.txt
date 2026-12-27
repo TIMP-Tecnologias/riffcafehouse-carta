@@ -1,0 +1,1 @@
+Poner aca las fotos reales. Despues, en datos.js: foto: 'nombre.jpg'
