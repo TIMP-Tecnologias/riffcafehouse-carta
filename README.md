@@ -16,7 +16,7 @@ Todo está en `web/datos.js`.
 
 | Qué | Cómo |
 |---|---|
-| Precio | `precio: 4800` (mientras sea `null` se ve `$ –` y el total se confirma en la barra) |
+| Precio | `precio: 4800` (mientras sea `null` no se muestra nada) |
 | Variante con recargo | `ops: ['Chips', ['Velvet', 500]]` |
 | Foto real | archivo en `web/fotos/` y `foto: 'espresso.jpg'` |
 | Tu mp3 | archivo en `web/musica/` y `mp3: 'hey-jude.mp3'` |
