@@ -25,7 +25,7 @@ const CARTA = [
   { id: 'mocha', sec: 'coffee', nombre: 'Mocha tradicional', sub: 'Tazón', texto: 'Doble espresso, leche y chocolate', precio: 4000, foto: null, tema: 'One More Cup of Coffee', artista: 'Bob Dylan', spotify: '4WOruM7TiQSETsWYy8bDSX', idea: true, vuela: ['choco', 'grano', 'choco'] },
   { id: 'latte', sec: 'coffee', nombre: 'Latte', sub: 'Tazón', texto: 'Espresso, leche, espuma de leche', precio: 4000, foto: null, tema: "Ain't No Mountain High Enough", artista: 'Marvin Gaye y Tammi Terrell', spotify: '7tqhbajSfrz2F7E1Z75ASX', idea: true, vuela: ['grano', 'grano', 'grano'] },
 
-  { id: 'te', sec: 'te', nombre: 'Té para tres', texto: 'Variedad de hierbas a elección, con tetera', precio: null, foto: null, tema: 'Té para tres', artista: 'Soda Stereo', spotify: '6ZmZn3i4Lz8Cm2OM24FK3h', vuela: ['limon', 'canela', 'hoja'] },
+  { id: 'te', sec: 'te', nombre: 'Té para tres', texto: 'Variedad de hierbas a elección, con tetera', precio: 2500, foto: null, tema: 'Té para tres', artista: 'Soda Stereo', spotify: '6ZmZn3i4Lz8Cm2OM24FK3h', vuela: ['limon', 'canela', 'hoja'] },
 
   { id: 'jude', sec: 'originals', nombre: 'Capuccino Jude', texto: 'Espresso, canela, leche, cacao y crema', ops: ['Caliente', 'Frío'], precio: 5500, foto: null, tema: 'Hey Jude', artista: 'The Beatles', spotify: '0aym2LBJBk9DAYuHHutrIl', vuela: ['canela', 'grano', 'canela'] },
   { id: 'mochael', sec: 'originals', nombre: 'Mochael Jackson', texto: 'Doble espresso, leche, cacao, chocolate y crema', ops: ['Caliente', 'Frío'], precio: 5500, foto: null, tema: 'Billie Jean', artista: 'Michael Jackson', spotify: '7J1uxwnxfQLu4APicE5Rnj', vuela: ['choco', 'grano', 'choco', 'grano'] },
